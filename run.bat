@@ -1,17 +1,31 @@
 @echo off
-REM Launcher for tts.py. Keeps every cache and temp file inside L:\TTS-project.
-set "PROJECT=L:\TTS-project"
+setlocal EnableExtensions DisableDelayedExpansion
 
+rem Resolve the project folder relative to this launcher.
+pushd "%~dp0" || exit /b 1
+set "PROJECT=%CD%"
 set "PIP_CACHE_DIR=%PROJECT%\cache\pip"
 set "TEMP=%PROJECT%\cache\temp"
-set "TMP=%PROJECT%\cache\temp"
+set "TMP=%TEMP%"
 set "PYTHONPYCACHEPREFIX=%PROJECT%\cache\pycache"
 set "PYTHONUTF8=1"
 
 if not exist "%PROJECT%\venv\Scripts\python.exe" (
-    echo Virtual environment not found at %PROJECT%\venv
+    >&2 echo Virtual environment not found. See README.md for setup.
+    popd
     exit /b 1
 )
 
-cd /d "%PROJECT%"
+if not exist "%TEMP%\." (
+    mkdir "%TEMP%"
+    if errorlevel 1 (
+        >&2 echo Could not create the project temp folder.
+        popd
+        exit /b 1
+    )
+)
+
 "%PROJECT%\venv\Scripts\python.exe" "%PROJECT%\tts.py" %*
+set "STATUS=%ERRORLEVEL%"
+popd
+exit /b %STATUS%
